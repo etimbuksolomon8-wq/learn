@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Goodnews LearningHub</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #0077ff;
+      --secondary: #f9ac00;
+      --background: linear-gradient(135deg, #f9ac00 0%, #0077ff 100%);
+      --card-bg: #fff;
+      --accent: #ffe066;
+      --success: #09c372;
+      --danger: #ff686b;
+      --shadow: 0 10px 20px rgba(0,0,0,0.15);
+      --radius: 15px;
+      --text: #222;
+      --footer: #333;
+      --progress-bg: #eee;
+      --progress-fill: #0077ff;
+      --font: 'Segoe UI', 'Roboto', sans-serif;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem 1rem;
+      color: #fff;
+      font-size: 2.2rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 7px #0006;
+      background: transparent;
+    }
+    #login-section, #main-content, #quiz-section, #game-section, #result-section {
+      max-width: 450px;
+      margin: 2rem auto;
+      background: var(--card-bg);
+      padding: 2rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeIn 1s;
+    }
+    #login-section.active, #main-content.active, #quiz-section.active, #game-section.active, #result-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.95);}
+      100% { opacity: 1; transform: scale(1);}
+    }
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: var(--radius);
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    button, .card, .option-btn {
+      transition: all 0.18s cubic-bezier(0.4, 0.3, 0.2, 1);
+    }
+    button, .option-btn {
+      background: var(--primary);
+      color: var(--card-bg);
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: var(--radius);
+      font-size: 1.03rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0.3rem 0;
+      box-shadow: 0 2px 8px #0077ff33;
+    }
+    button:hover, .option-btn:hover {
+      background: var(--secondary);
+      color: var(--text);
+      box-shadow: 0 4px 12px #f9ac0033;
+    }
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 1.2rem;
+      margin: 1.5rem 0;
+      justify-items: center;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 95%;
+      min-height: 140px;
+      padding: 1.2rem 0.7rem 1.1rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-weight: 600;
+      font-size: 1.09rem;
+      cursor: pointer;
+      perspective: 500px;
+      will-change: transform;
+      transition: transform 0.3s cubic-bezier(0.4, 0.3, 0.2, 1);
+      background: linear-gradient(120deg, #f9ac0050 0%, #0077ff30 100%);
+    }
+    .card:hover {
+      transform: rotateY(10deg) scale(1.07) translateY(-4px);
+      box-shadow: 0 18px 38px #0077ff2a;
+      background: linear-gradient(120deg, #ffe066bb 0%, #0077ff61 100%);
+    }
+    .card .icon {
+      font-size: 2.1rem;
+      margin-bottom: 0.3rem;
+      filter: drop-shadow(0 2px 7px #0077ff33);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 11px;
+      background: var(--progress-bg);
+      border-radius: 8px;
+      margin: 0.8rem 0 0.5rem 0;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 1px 6px #0077ff22;
+    }
+    .progress-fill {
+      background: var(--progress-fill);
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.8s cubic-bezier(0.4, 0.3, 0.2, 1);
+    }
+    .level-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      justify-content: center;
+    }
+    .level-tab {
+      background: var(--accent);
+      color: var(--footer);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      padding: 0.7rem 1.2rem;
+      box-shadow: 0 3px 10px #f9ac0050;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .level-tab.active {
+      background: var(--primary);
+      color: var(--card-bg);
+      box-shadow: 0 7px 16px #0077ff44;
+    }
+    .profile-info {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-size: 1.07rem;
+      background: #f9ac0022;
+      padding: 0.7rem;
+      border-radius: 12px;
+      box-shadow: 0 1px 5px #0077ff22;
+    }
+    #quiz-section .question {
+      font-size: 1.23rem;
+      font-weight: bold;
+      margin-bottom: 1.2rem;
+      text-align: center;
+    }
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+    .option-btn {
+      background: #e9f7fe;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.6rem 1.3rem;
+      font-size: 1rem;
+      font-weight: 500;
+      box-shadow: 0 1px 6px #0077ff22;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .option-btn.correct {
+      background: var(--success);
+      color: #fff;
+      border: 2px solid var(--success);
+    }
+    .option-btn.wrong {
+      background: var(--danger);
+      color: #fff;
+      border: 2px solid var(--danger);
+    }
+    #result-section {
+      text-align: center;
+      font-size: 1.15rem;
+      animation: fadeIn 1s;
+    }
+    #result-section .score {
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin: 1.2rem 0;
+      color: var(--primary);
+      text-shadow: 1px 2px 7px #0077ff33;
+    }
+    .game-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .game-card {
+      background: linear-gradient(120deg, #ffe066cc 0%, #0077ff55 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 0.7rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.18s;
+      margin-bottom: 0.5rem;
+    }
+    .game-card:hover {
+      transform: scale(1.06) rotateZ(-2deg);
+      background: linear-gradient(120deg, #ffe066 0%, #0077ffcc 100%);
+    }
+    .game-section-title {
+      font-size: 1.18rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: var(--primary);
+    }
+    footer {
+      text-align: center;
+      padding: 1.2rem 0 1.2rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1.7px;
+      color: var(--footer);
+      background: #ffe06699;
+      border-top: 2px solid var(--primary);
+      margin-top: 2.5rem;
+      border-radius: 0 0 23px 23px;
+      box-shadow: 0 -2px 12px #0077ff22;
+    }
+    @media (max-width: 700px) {
+      .subject-grid, .game-list {
+        grid-template-columns: 1fr 1fr;
+      }
+      #main-content, #login-section, #quiz-section, #game-section, #result-section {
+        max-width: 98vw;
+        padding: 1.1rem 0.6rem;
+      }
+    }
+    @media (max-width: 440px) {
+      .subject-grid, .game-list {
+        grid-template-columns: 1fr;
+      }
+      header { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Goodnews LearningHub
+    <div style="font-size:1.05rem;font-weight:400;margin-top:8px;">
+      <span style="background:#ffe066;padding:2px 10px;border-radius:10px;color:#333;">Offline · Fun · Professional · All Levels</span>
+    </div>
+  </header>
+  <section id="login-section" class="active">
+    <div class="input-group">
+      <label for="username">Enter your username:</label>
+      <input type="text" id="username" maxlength="18" autocomplete="off" placeholder="e.g. Esther">
+    </div>
+    <button id="login-btn">Login</button>
+    <div id="login-error" style="color:var(--danger);margin-top:1rem;display:none;"></div>
+  </section>
+  <section id="main-content">
+    <div class="profile-info" id="profile-info"></div>
+    <div class="level-tabs" id="level-tabs"></div>
+    <div class="subject-grid" id="subject-grid"></div>
+    <div style="text-align:center;margin-top:1.2rem;">
+      <button id="show-games-btn">🎮 Fun & Games</button>
+      <button id="logout-btn" style="background:var(--danger);margin-left:0.6rem;">Logout</button>
+    </div>
+  </section>
+  <section id="quiz-section">
+    <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+    <div class="question" id="quiz-question"></div>
+    <div class="option-list" id="option-list"></div>
+    <button id="next-btn" style="display:none;">Next</button>
+    <div style="text-align:center;margin-top:1rem;">
+      <button id="quit-quiz-btn" style="background:var(--danger);font-size:0.98rem;">Quit</button>
+      <button id="voice-btn" title="Read aloud"><span id="voice-icon">🔊</span></button>
+    </div>
+  </section>
+  <section id="result-section">
+    <div class="score" id="quiz-score"></div>
+    <div id="quiz-summary"></div>
+    <button id="retry-btn">Retry Subject</button>
+    <button id="back-main-btn">Back to Hub</button>
+  </section>
+  <section id="game-section">
+    <div class="game-section-title">Explore Fun Games & Challenges!</div>
+    <div class="game-list" id="game-list"></div>
+    <button id="back-main-btn2" style="margin-top:1.2rem;">Back to Hub</button>
+    <div id="game-area" style="margin-top:1.3rem;"></div>
+  </section>
+  <footer>
+    Powered by Goodnews © 2025
+  </footer>
+  <script>
+    // --- ICONS ---
+    const icons = {
+      English: "📚", Math: "➗", Spelling: "🔡", "Word Games": "🎲", "Bible Quiz": "📖", Riddles: "🤔",
+      Biology: "🦠", Chemistry: "⚗️", Physics: "🔬", CRS: "🙏", Geography: "🌍", "Social Studies": "👫",
+      Economics: "💸", "Basic Science": "🧪", Computer: "💻", Literature: "📙", Government: "🏛️",
+      History: "🏺", "Civic Education": "⚖️"
+    };
+
+    // --- SUBJECT DATA ---
+    // Nursery: 10 topics per subject, 5-10 questions each
+    const nurserySubjects = [
+      {
+        name: "English", icon: icons.English,
+        topics: [
+          { title: "Alphabet", quiz: [
+            { q:"What is the first letter?",options:["A","B","C","Z"],answer:0},
+            { q:"Which word starts with B?",options:["Cat","Apple","Ball","Zoo"],answer:2},
+            { q:"Which is a vowel?",options:["B","E","G","Z"],answer:1},
+            { q:"Which rhymes with 'Cat'?",options:["Hat","Dog","Fish","Sun"],answer:0},
+            { q:"Choose a color:",options:["Sky","Blue","Book","Run"],answer:1}
+          ]},
+          { title: "Simple Words", quiz: [
+            { q:"Which word means 'happy'?",options:["Sad","Joyful","Angry","Tired"],answer:1},
+            { q:"Opposite of 'up'?",options:["Top","Down","Left","Right"],answer:1},
+            { q:"Which word is a color?",options:["Green","Eat","Run","Sky"],answer:0},
+            { q:"Which word is an animal?",options:["Tiger","Chair","Table","Book"],answer:0},
+            { q:"Which is a question word?",options:["What","Cat","Eat","Blue"],answer:0}
+          ]},
+          { title: "Animals", quiz: [
+            { q:"Which is a mammal?",options:["Fish","Bird","Dog","Lizard"],answer:2},
+            { q:"Which is a bird?",options:["Dog","Parrot","cat","Fish"],answer:1},
+            { q:"Which is a fish?",options:["Cat","Dog","Shark","Cow"],answer:2}
+          ]},
+          { title: "Colors", quiz: [
+            { q:"What color is the sun?",options:["Yellow","Blue","Red","Green"],answer:0},
+            { q:"Which color is grass?",options:["Red","Blue","Green","Yellow"],answer:2}
+          ]},
+          { title: "Verbs", quiz: [
+            { q:"Which is a verb?",options:["Run","Red","Car","Tree"],answer:0},
+            { q:"Which is NOT a verb?",options:["Jump","Sing","Eat","Chair"],answer:3}
+          ]},
+          { title: "Opposites", quiz: [
+            { q:"Opposite of 'Big'?",options:["Huge","Small","Tall","Wide"],answer:1},
+            { q:"Opposite of 'Hot'?",options:["Warm","Cold","Cool","Heat"],answer:1}
+          ]},
+          { title: "Numbers", quiz: [
+            { q:"Which word is a number?",options:["Three","Tree","Green","Run"],answer:0},
+            { q:"What comes after 2?",options:["1","3","4","5"],answer:1}
+          ]},
+          { title: "Places", quiz: [
+            { q:"Which one is a place?",options:["School","Run","Eat","Blue"],answer:0}
+          ]},
+          { title: "Emotions", quiz: [
+            { q:"Which is an emotion?",options:["Dog","Cat","Happy","Chair"],answer:2}
+          ]},
+          { title: "Fruits", quiz: [
+            { q:"Pick the fruit:",options:["Apple","Car","Ball","Pen"],answer:0}
+          ]}
+        ]
+      },
+      {
+        name: "Math", icon: icons.Math,
+        topics: [
+          { title: "Counting", quiz: [
+            { q:"What comes after 2?",options:["1","3","4","5"],answer:1},
+            { q:"How many sides does a square have?",options:["3","4","5","6"],answer:1},
+            { q:"What is 2 + 2?",options:["3","4","5","6"],answer:1},
+            { q:"Which is greater: 5 or 2?",options:["2","5","Same","None"],answer:1}
+          ]},
+          { title: "Addition", quiz: [
+            { q:"2 + 3 = ?",options:["5","6","4","3"],answer:0},
+            { q:"1 + 6 = ?",options:["5","7","6","8"],answer:1}
+          ]},
+          { title: "Subtraction", quiz: [
+            { q:"5 - 2 = ?",options:["2","3","4","1"],answer:1},
+            { q:"8 - 3 = ?",options:["5","6","4","7"],answer:0}
+          ]},
+          { title: "Shapes", quiz: [
+            { q:"Which is a triangle?",options:["Square","Circle","Triangle","Rectangle"],answer:2},
+            { q:"Shape with four equal sides?",options:["Rectangle","Square","Triangle","Circle"],answer:1}
+          ]},
+          { title: "Colors", quiz: [
+            { q:"What color is the sky?",options:["Blue","Green","Red","Yellow"],answer:0},
+            { q:"What color is grass?",options:["Red","Blue","Green","Yellow"],answer:2}
+          ]},
+          { title: "Word Problems", quiz: [
+            { q:"If you have 2 apples and get 3 more, how many?",options:["2","3","5","6"],answer:2}
+          ]},
+          { title: "Patterns", quiz: [
+            { q:"What comes next: 2, 4, 6, ?",options:["8","7","5","10"],answer:0}
+          ]},
+          { title: "Money", quiz: [
+            { q:"Which coin is worth the most?",options:["Penny","Nickel","Dime","Quarter"],answer:3}
+          ]},
+          { title: "Time", quiz: [
+            { q:"How many hours in a day?",options:["8","12","24","7"],answer:2}
+          ]},
+          { title: "Measurement", quiz: [
+            { q:"Which is longer?",options:["Meter","Centimeter","Millimeter","Inch"],answer:0}
+          ]}
+        ]
+      },
+      {
+        name: "Spelling", icon: icons.Spelling,
+        topics: [
+          { title: "Animals", quiz: [
+            { q:"Spell 'Cat'",options:["C-A-T","K-A-T","C-T-A","A-C-T"],answer:0},
+            { q:"Spell 'Dog'",options:["D-O-G","D-G-O","O-D-G","G-O-D"],answer:0}
+          ]},
+          { title: "Fruits", quiz: [
+            { q:"Spell 'Apple'",options:["A-P-P-L-E","A-P-L-E","A-P-L-P-E","A-P-E-L"],answer:0},
+            { q:"Spell 'Banana'",options:["B-A-N-A-N-A","B-N-A-N-A","B-A-N-N-A","B-A-N-A-A"],answer:0}
+          ]},
+          { title: "Colors", quiz: [
+            { q:"Spell 'Blue'",options:["B-L-U-E","B-L-E-U","B-E-L-U","B-L-U"],answer:0}
+          ]},
+          { title: "School", quiz: [
+            { q:"Spell 'Book'",options:["B-O-O-K","B-K-O-O","K-B-O-O","O-B-O-K"],answer:0}
+          ]},
+          { title: "Nature", quiz: [
+            { q:"Spell 'Tree'",options:["T-R-E-E","T-E-R-E","E-T-R-E","R-T-E-E"],answer:0}
+          ]},
+          { title: "Family", quiz: [
+            { q:"Spell 'Mom'",options:["M-O-M","M-M-O","O-M-M","M-O"],answer:0}
+          ]},
+          { title: "Weather", quiz: [
+            { q:"Spell 'Rain'",options:["R-A-I-N","R-N-A-I","A-R-N-I","N-I-A-R"],answer:0}
+          ]},
+          { title: "Food", quiz: [
+            { q:"Spell 'Rice'",options:["R-I-C-E","R-C-E-I","C-E-R-I","I-R-E-C"],answer:0}
+          ]},
+          { title: "Body", quiz: [
+            { q:"Spell 'Hand'",options:["H-A-N-D","H-N-A-D","N-H-A-D","A-H-N-D"],answer:0}
+          ]},
+          { title: "Toys", quiz: [
+            { q:"Spell 'Ball'",options:["B-A-L-L","B-L-A-L","A-L-L-B","L-B-A-L"],answer:0}
+          ]}
+        ]
+      },
+      {
+        name: "Bible Quiz", icon: icons["Bible Quiz"],
+        topics: [
+          { title: "Creation", quiz: [
+            { q:"Who created the world?",options:["Elijah","God","Moses","Jesus"],answer:1},
+            { q:"What did God create on the first day?",options:["Light","Sun","Water","Man"],answer:0},
+            { q:"Who named the animals?",options:["Abraham","Eve","Noah","Adam"],answer:3},
+            { q:"What fruit did Eve eat?",options:["Apple","Banana","Orange","Grape"],answer:0}
+          ]},
+          { title: "Noah", quiz: [
+            { q:"Who built the ark?",options:["Noah","Moses","David","Jesus"],answer:0},
+            { q:"How many days of rain?",options:["10","20","30","40"],answer:3}
+          ]},
+          { title: "Abraham", quiz: [
+            { q:"Who was Abraham's wife?",options:["Sarah","Rebecca","Leah","Rachel"],answer:0}
+          ]},
+          { title: "Moses", quiz: [
+            { q:"Who parted the Red Sea?",options:["Noah","Moses","Joshua","David"],answer:1}
+          ]},
+          { title: "David", quiz: [
+            { q:"Who killed Goliath?",options:["David","Moses","Noah","Jesus"],answer:0}
+          ]},
+          { title: "Jesus", quiz: [
+            { q:"Where was Jesus born?",options:["Bethlehem","Nazareth","Jerusalem","Rome"],answer:0},
+            { q:"Who baptized Jesus?",options:["David","Peter","Paul","john"],answer:3}
+          ]},
+          { title: "Miracles", quiz: [
+            { q:"What did Jesus feed 5000 with?",options:["Fish & Bread","Wine","Meat","Beans"],answer:0}
+          ]},
+          { title: "Parables", quiz: [
+            { q:"Who is the Good Samaritan?",options:["Helper","Teacher","Neighbor","Stranger"],answer:2}
+          ]},
+          { title: "Prophets", quiz: [
+            { q:"Who was swallowed by a big fish?",options:["Jonah","Moses","David","Noah"],answer:0}
+          ]},
+          { title: "Apostles", quiz: [
+            { q:"Who denied Jesus three times?",options:["Peter","John","Paul","Judas"],answer:0}
+          ]}
+        ]
+      },
+      {
+        name: "Riddles", icon: icons.Riddles,
+        topics: [
+          { title: "Classic", quiz: [
+            { q:"I have keys but no locks. What am I?",options:["Piano","Car","Computer","House"],answer:0},
+            { q:"What has hands but can't clap?",options:["Clock","Monkey","Robot","Fish"],answer:3}
+          ]},
+          { title: "Funny", quiz: [
+            { q:"What gets wetter as it dries?",options:["Towel","Water","Rain","Sun"],answer:1}
+          ]},
+          { title: "Animal", quiz: [
+            { q:"What animal jumps higher than a house?",options:["All","None","Cat","Dog"],answer:0}
+          ]},
+          { title: "Nature", quiz: [
+            { q:"What belongs to you but is used more by others?",options:["Your name","Your money","Your shoes","Your phone"],answer:0}
+          ]},
+          { title: "Food", quiz: [
+            { q:"I am full of holes but I hold water. What am I?",options:["Sponge","Bucket","Strainer","Cup"],answer:0}
+          ]},
+          { title: "Kids", quiz: [
+            { q:"What has a face and two hands but no arms or legs?",options:["Clock","Man","Dog","Tree"],answer:3}
+          ]},
+          { title: "Math", quiz: [
+            { q:"What has numbers but can't count?",options:["Calculator","Book","Calendar","Phone"],answer:2}
+          ]},
+          { title: "School", quiz: [
+            { q:"What is always in front of you but can't be seen?",options:["The future","The past","The present","Your nose"],answer:0}
+          ]},
+          { title: "Travel", quiz: [
+            { q:"What travels around the world but stays in one corner?",options:["plane","Stamp","Sun","Moon"],answer:1}
+          ]},
+          { title: "Family", quiz: [
+            { q:"What kind of room has no doors or windows?",options:["Mushroom","Bathroom","Living Room","Bedroom"],answer:0}
+          ]}
+        ]
+      },
+      {
+        name: "Word Games", icon: icons["Word Games"],
+        topics: [
+          { title: "Synonyms", quiz: [
+            { q:"Synonym of 'Fast'?",options:["Quick","Slow","Late","Old"],answer:0},
+            { q:"Synonym of 'Happy'?",options:["Sad","Joyful","Angry","Tired"],answer:1}
+          ]},
+          { title: "Antonyms", quiz: [
+            { q:"Antonym of 'Hot'?",options:["Heat","Warm","Cool","Cold"],answer:3}
+          ]},
+          { title: "Rhymes", quiz: [
+            { q:"Which rhymes with 'Cat'?",options:["Hat","Dog","Fish","Sun"],answer:0}
+          ]},
+          { title: "Fill in the blank", quiz: [
+            { q:"____ is the capital of china.",options:["Paris","London","Beijin","Berlin"],answer:2}
+          ]},
+          { title: "Categories", quiz: [
+            { q:"Which is a fruit?",options:["Apple","Car","Ball","Pen"],answer:0}
+          ]},
+          { title: "Opposites", quiz: [
+            { q:"Opposite of 'Big'?",options:["Huge","Small","Tall","Wide"],answer:1}
+          ]},
+          { title: "Beginner Words", quiz: [
+            { q:"Which is a color?",options:["Sky","Eat","Run","purple"],answer:3}
+          ]},
+          { title: "Endings", quiz: [
+            { q:"Which word ends with 'ing'?",options:["Running","Cat","Chair","Ball"],answer:0}
+          ]},
+          { title: "Starts With", quiz: [
+            { q:"Which word starts with 'B'?",options:["Ball","Cat","Dog","Fish"],answer:0}
+          ]},
+          { title: "Animals", quiz: [
+            { q:"Which is an animal?",options:["Table","Chair","Tiger","Book"],answer:2}
+          ]}
+        ]
+      }
+    ];
+
+    // Secondary: 10+ topics per subject, 10+ questions per topic
+    function secTopics(name, topNames, sampleQs) {
+      let topics = [];
+      for(let i=0;i<topNames.length;i++) {
+        let quiz = [];
+        for(let j=0;j<sampleQs.length;j++) {
+          let sq = sampleQs[j];
+          quiz.push({
+            q: sq.q + ` (${topNames[i]})`,
+            options: sq.options,
+            answer: sq.answer
+          });
+        }
+        topics.push({title: topNames[i], quiz});
+      }
+      return topics;
+    }
+    const secondarySubjects = [
+      {
+        name: "English", icon: icons.English,
+        topics: secTopics("English",
+          ["Comprehension","Grammar","Vocabulary","Essay Writing","Literature","Summary","Letter Writing","Speech","Poetry","Drama","Prose"],
+          [
+            {q:"Select the noun.",options:["Run","Cat","Beautiful","Quick"],answer:1},
+            {q:"Choose the verb.",options:["Apple","Eat","Red","Tall"],answer:1},
+            {q:"What is a synonym of 'happy'?",options:["Sad","Joyful","Angry","Tired"],answer:1},
+            {q:"Who wrote 'Romeo & Juliet'?",options:["Shakespeare","Achebe","Soyinka","Dickens"],answer:0},
+            {q:"Select the adjective.",options:["Cat","Jump","Book","Green"],answer:3},
+            {q:"Who is the main character in 'Animal Farm'?",options:["Napoleon","Snowball","Boxer","Benjamin"],answer:0},
+            {q:"Choose the correct past tense.",options:["Eat","Eaten","Ate","Eating"],answer:2},
+            {q:"Which is a preposition?",options:["Cut","Under","Jump","Red"],answer:1},
+            {q:"Select the correct pronoun.",options:["She","Run","Green","Quick"],answer:0},
+            {q:"Which is a conjunction?",options:["Red","Cat","Eat","And"],answer:3}
+          ])
+      },
+      {
+        name: "Maths", icon: icons.Math,
+        topics: secTopics("Maths",
+          ["Numbers","Algebra","Geometry","Trigonometry","Statistics","Probability","Word Problems","Graphs","Mensuration","Matrices","Sets"],
+          [
+            {q:"Solve: 2x=10. x=?",options:["2","5","10","20"],answer:1},
+            {q:"Sin 90°=?",options:["0","1","-1","0.5"],answer:1},
+            {q:"Area of a square (side=2)?",options:["2","4","8","6"],answer:1},
+            {q:"Mean of 2,4,6?",options:["4","6","2","3"],answer:0},
+            {q:"Probability of heads (coin)?",options:["0","1","0","0.5"],answer:3},
+            {q:"Matrix order of 2x3?",options:["2 rows 3 columns","3 rows 2 columns","2x2","3x3"],answer:0},
+            {q:"A triangle has ___ sides.",options:["2","3","4","5"],answer:1},
+            {q:"If x=2, value of 3x?",options:["3","5","6","2"],answer:2},
+            {q:"Integral of dx=?",options:["x","dx","1","0"],answer:0},
+            {q:"What comes next: 2,4,6,?",options:["8","7","10","12"],answer:0}
+          ])
+      },
+      {
+        name: "Biology", icon: icons.Biology,
+        topics: secTopics("Biology",
+          ["Cell Biology","Genetics","Ecology","Anatomy","Physiology","Botany","Zoology","Microbiology","Evolution","Reproduction","Nutrition"],
+          [
+            {q:"Powerhouse of the cell?",options:["Nucleus","Mitochondria","Chloroplast","Membrane"],answer:1},
+            {q:"DNA is found in?",options:["Nucleus","Cytoplasm","Membrane","Wall"],answer:0},
+            {q:"Photosynthesis occurs in?",options:["Chloroplast","Mitochondria","Nucleus","Wall"],answer:0},
+            {q:"Plant tissue for transport?",options:["Xylem","Phloem","Chlorophyll","Cortex"],answer:0},
+            {q:"Blood carries ___?",options:["Oxygen","Sugar","Water","Salt"],answer:0},
+            {q:"Human heart has ___ chambers?",options:["2","3","4","5"],answer:2},
+            {q:"Largest organ?",options:["Heart","Skin","Brain","Liver"],answer:1},
+            {q:"Main function of lungs?",options:["Breathe air","Pump blood","Digest food","Store fat"],answer:0},
+            {q:"White blood cells fight ___?",options:["Infection","Oxygen","Water","Sugar"],answer:0},
+            {q:"Which is a vertebrate?",options:["Cat","Worm","Ant","Snail"],answer:0}
+          ])
+      },
+      {
+        name: "Chemistry", icon: icons.Chemistry,
+        topics: secTopics("Chemistry",
+          ["Atoms","Elements","Compounds","Mixtures","Periodic Table","Acids & Bases","Reactions","Organic Chem","Inorganic Chem","Electrochemistry","States of Matter"],
+          [
+            {q:"Smallest unit of matter?",options:["Molecule","Atom","Cell","Proton"],answer:1},
+            {q:"Water formula?",options:["CO2","H2O","O2","NaCl"],answer:2},
+            {q:"Acid turns litmus ___?",options:["Red","Blue","Green","Yellow"],answer:0},
+            {q:"Na is symbol for?",options:["OXYGEN","Nitrogen","SODIUM","Neon"],answer:2},
+            {q:"pH of pure water?",options:["7","1","14","0"],answer:0},
+            {q:"Salt is formed from ___?",options:["Acid & Base","Water & Oil","Sugar & Salt","Air & Water"],answer:0},
+            {q:"Organic molecules contain ___?",options:["Nitrogen","Oxygen","Hydrogen","Carbon"],answer:3},
+            {q:"Periodic Table group 1?",options:["Alkali metals","Halogens","Noble gases","Transition metals"],answer:0},
+            {q:"Solid to liquid is called?",options:["Melting","Freezing","Condensation","Evaporation"],answer:0},
+            {q:"Electrolysis splits ___?",options:["Sugar","Salt","water","Air"],answer:2}
+          ])
+      },
+      {
+        name: "Physics", icon: icons.Physics,
+        topics: secTopics("Physics",
+          ["Motion","Energy","Waves","Electricity","Light","Magnetism","Sound","Heat","Forces","Pressure","Optics"],
+          [
+            {q:"Unit for force?",options:["Joule","Newton","Watt","Ampere"],answer:1},
+            {q:"Speed = ___ / Time",options:["Distance","Energy","Force","Mass"],answer:0},
+            {q:"Light travels faster than ___?",options:["Wind","Water","Sound","Car"],answer:2},
+            {q:"Magnet poles?",options:["North & South","East & West","Up & Down","Left & Right"],answer:0},
+            {q:"Electric current measured in?",options:["Ampere","Volt","Ohm","Watt"],answer:0},
+            {q:"Reflection occurs with ___?",options:["Paper","Glass","Mirror","Wood"],answer:2},
+            {q:"Heat flows from ___ to ___?",options:["Hot to Cold","Cold to Hot","Up to Down","Left to Right"],answer:0},
+            {q:"Work = Force x ___",options:["Mass","Time","Speed","Distance"],answer:3},
+            {q:"Sound travels fastest in ___?",options:["Solid","Liquid","Gas","Vacuum"],answer:0},
+            {q:"Pressure = Force / ___",options:["Mass","Area","Volume","Time"],answer:1}
+          ])
+      },
+      {
+        name: "CRS", icon: icons.CRS,
+        topics: secTopics("CRS",
+          ["Old Testament","New Testament","Parables","Miracles","Prophets","Apostles","Heroes of Faith","Church","Prayer","Love","Forgiveness"],
+          [
+            {q:"Who parted the Red Sea?",options:["Moses","Noah","Joshua","David"],answer:0},
+            {q:"Who was swallowed by a big fish?",options:["Noah","Moses","David","Jonah"],answer:3},
+            {q:"Who denied Jesus three times?",options:["Paul","John","Peter","Judas"],answer:2},
+            {q:"Who wrote many Psalms?",options:["David","Moses","Paul","Peter"],answer:0},
+            {q:"Who betrayed Jesus?",options:["Peter","Judas","Paul","John"],answer:1},
+            {q:"Who led Israelites out of Egypt?",options:["Abraham","Joshua","David","Moses"],answer:3},
+            {q:"Who was the first king of Israel?",options:["Saul","David","Solomon","Samuel"],answer:0},
+            {q:"Who healed the blind man?",options:["Jame","Jesus","Peter","Moses"],answer:1},
+            {q:"Who was a tentmaker?",options:["Paul","Peter","John","James"],answer:0},
+            {q:"Who was known for his wisdom?",options:["Solomon","David","Moses","Abraham"],answer:0}
+          ])
+      },
+      {
+        name: "Geography", icon: icons.Geography,
+        topics: secTopics("Geography",
+          ["Continents","Oceans","Countries","Capitals","Mountains","Rivers","Climate","Population","Maps","Natural Resources","Regions"],
+          [
+            {q:"Largest continent?",options:["Africa","Asia","Europe","America"],answer:1},
+            {q:"Tallest mountain?",options:["Kilimanjaro","Everest","Alps","Rockies"],answer:1},
+            {q:"Longest river?",options:["Nile","Amazon","Yangtze","Mississippi"],answer:0},
+            {q:"Capital of France?",options:["london","Paris","Berlin","Rome"],answer:1},
+            {q:"Which is an ocean?",options:["Pacific","Sahara","Alps","Nile"],answer:0},
+            {q:"Desert found in Africa?",options:["Sahara","Atacama","Gobi","Kalahari"],answer:0},
+            {q:"Which is a resource?",options:["Gold","Clay","Water","All"],answer:3},
+            {q:"Which is a region?",options:["Sahel","Amazon","Alps","All"],answer:3},
+            {q:"Which country has largest population?",options:["USA","India","China","Russia"],answer:2},
+            {q:"Which is a climate zone?",options:["Tropical","Polar","Temperate","All"],answer:3}
+          ])
+      },
+      {
+        name: "Social Studies", icon: icons["Social Studies"],
+        topics: secTopics("Social Studies",
+          ["Family","Society","Culture","Government","Economy","Rights","Leadership","Citizenship","Values","Traditions","Communication"],
+          [
+            {q:"Who is head of family?",options:["Uncle","Mother","Father","Aunt"],answer:2},
+            {q:"Government by the people?",options:["Democracy","Monarchy","Dictatorship","Oligarchy"],answer:0},
+            {q:"Right to vote is called?",options:["Suffrage","Citizenship","Liberty","Equality"],answer:0},
+            {q:"Who is an entrepreneur?",options:["Buyer","Seller","Risk taker","Producer"],answer:2},
+            {q:"Which is a value?",options:["Honesty","Greed","Hate","None"],answer:0},
+            {q:"Which is a tradition?",options:["Park","Market","Festival","School"],answer:2},
+            {q:"Which is a culture?",options:["Music","Dance","Food","All"],answer:3},
+            {q:"Which is a leader?",options:["President","Teacher","Parent","All"],answer:3},
+            {q:"Which is a right?",options:["Education","Work","Rest","All"],answer:3},
+            {q:"Which is a citizen?",options:["Alien","Reident","Visitor","None"],answer:1}
+          ])
+      },
+      {
+        name: "Economics", icon: icons.Economics,
+        topics: secTopics("Economics",
+          ["Money","Trade","Market","Production","Consumption","Demand","Supply","Banking","Investment","Resources","Profit"],
+          [
+            {q:"Medium of exchange?",options:["Goods","Money","Service","Labour"],answer:1},
+            {q:"Which is a resource?",options:["Gold","Clay","Water","All"],answer:3},
+            {q:"Buyers and sellers meet in?",options:["Market","Bank","School","Office"],answer:0},
+            {q:"Which is a bank?",options:["CBN","UBA","GTB","All"],answer:3},
+            {q:"Demand means ___?",options:["Give","Supply","Want","Sell"],answer:2},
+            {q:"Which is investment?",options:["Saving","Spending","Borrowing","None"],answer:0},
+            {q:"Profit is ___ minus ___?",options:["Income, Cost","Cost, Income","Supply, Demand","Demand, Supply"],answer:0},
+            {q:"Which is consumption?",options:["Buying","Eating","Selling","Making"],answer:1},
+            {q:"Which is a producer?",options:["Farmer","Teacher","Driver","Doctor"],answer:0},
+            {q:"Which is supply?",options:["Provide","Take","Give","All"],answer:3}
+          ])
+      },
+      {
+        name: "Basic Science", icon: icons["Basic Science"],
+        topics: secTopics("Basic Science",
+          ["Matter","Energy","Force","Motion","Sound","Light","Magnetism","Heat","Electricity","Water","Air"],
+          [
+            {q:"State of water at room temp?",options:["Solid","Liquid","Gas","Plasma"],answer:1},
+            {q:"Which is a source of energy?",options:["Sun","Water","Wind","All"],answer:3},
+            {q:"Sound travels fastest in ___?",options:["Solid","Liquid","Gas","Vacuum"],answer:0},
+            {q:"Light travels in ___?",options:["Straight line","Circle","Curve","Square"],answer:0},
+            {q:"Which is a magnet?",options:["Iron","Wood","Plastic","Paper"],answer:0},
+            {q:"Heat flows from ___ to ___?",options:["Hot to Cold","Cold to Hot","Up to Down","Left to Right"],answer:0},
+            {q:"Electricity flows in ___?",options:["Line","Square","Circle","Circuit"],answer:3},
+            {q:"Water boils at ___°C?",options:["100","0","50","120"],answer:0},
+            {q:"Air is a mixture of ___?",options:["Gases","Solids","Liquids","Plasma"],answer:0},
+            {q:"Force measured in ___?",options:["Watt","Joule","Newton","Volt"],answer:2}
+          ])
+      },
+      {
+        name: "Computer", icon: icons.Computer,
+        topics: secTopics("Computer",
+          ["Hardware","Software","Internet","Programming","Database","Networking","Security","AI","Web","Apps","Graphics"],
+          [
+            {q:"Main brain of computer?",options:["CPU","Monitor","RAM","Hard disk"],answer:0},
+            {q:"Which is software?",options:["Keyboard","Mouse","Windows","Monitor"],answer:2},
+            {q:"WWW stands for?",options:["World Wide Web","Web Wide World","Wide Web World","World Web Wide"],answer:0},
+            {q:"Which is a language?",options:["Tiger","Snake","Lion","Python"],answer:3},
+            {q:"Which is a database?",options:["MySQL","Excel","Word","Paint"],answer:0},
+            {q:"Which is a network?",options:["LAN","WAN","PAN","All"],answer:3},
+            {q:"Which is security?",options:["Password","Username","Name","Email"],answer:0},
+            {q:"Which is AI?",options:["Chatbot","Robot","Machine","All"],answer:3},
+            {q:"Which builds web?",options:["Excel","HTML","Word","Paint"],answer:1},
+            {q:"Which is an app?",options:["Calculator","Pen","Book","Chair"],answer:0}
+          ])
+      }
+    ];
+
+    // University: 10+ topics per subject, 10+ questions per topic
+    function uniTopics(name, topNames, sampleQs) {
+      let topics = [];
+      for(let i=0;i<topNames.length;i++) {
+        let quiz = [];
+        for(let j=0;j<sampleQs.length;j++) {
+          let sq = sampleQs[j];
+          quiz.push({q: sq.q + ` (${topNames[i]})`, options: sq.options, answer: sq.answer});
+        }
+        topics.push({title: topNames[i], quiz});
+      }
+      return topics;
+    }
+    const universitySubjects = [
+      {
+        name: "Finance", icon: "💰",
+        topics: uniTopics("Finance",
+          ["Budgeting","Investment","Banking","Accounting","Insurance","Taxation","Financial Markets","Risk Mgmt","Personal Finance","Corporate Finance","International Finance"],
+          [
+            {q:"What is a budget?",options:["Plan for spending","Type of account","Loan","Debt"],answer:0},
+            {q:"Investment is?",options:["Putting money to grow","Spending","Saving","None"],answer:0},
+            {q:"Banking involves?",options:["Deposit","Withdrawal","Loan","All"],answer:3},
+            {q:"Insurance is for?",options:["Profit","Protection","Tax","Debt"],answer:1},
+            {q:"Tax is paid to?",options:["Govt","Bank","Friend","Neighbor"],answer:0},
+            {q:"Stock market is?",options:["Buy/sell shares","Buy cars","Buy books","Buy food"],answer:0},
+            {q:"Risk is?",options:["Lose","Profit","Uncertainty","All"],answer:2},
+            {q:"Personal finance is?",options:["Managing money","Borrowing","Selling","Buying"],answer:0},
+            {q:"Corporate finance is for?",options:["Schools","Individuals","Companies","Families"],answer:0},
+            {q:"International finance deals with?",options:["Villages","Cities","Regions","Countries"],answer:3}
+          ])
+      },
+      {
+        name: "Agriculture", icon: "🌾",
+        topics: uniTopics("Agriculture",
+          ["Soil Science","Crop Production","Livestock","Agribusiness","Irrigation","Fertilizers","Pests & Diseases","Harvesting","Marketing","Food Science","Sustainability"],
+          [
+            {q:"Best soil for crops?",options:["Clay","Loam","Sand","Rock"],answer:1},
+            {q:"Which is a crop?",options:["Goat","Cow","Maize","chicken"],answer:2},
+            {q:"Livestock includes?",options:["Cow","Goat","Chicken","All"],answer:3},
+            {q:"Irrigation is for?",options:["Water supply","Sunlight","Fertilizer","Pest"],answer:0},
+            {q:"Fertilizer adds?",options:["Nutrients","Water","Sun","Shade"],answer:0},
+            {q:"Pest is?",options:["Insect","Disease","Bird","All"],answer:3},
+            {q:"Harvesting is?",options:["Collecting mature crops","Planting","Watering","Weeding"],answer:0},
+            {q:"Agribusiness is?",options:["Farming as business","Farming as hobby","Farming as sport","None"],answer:0},
+            {q:"Food science studies?",options:["Air","Water","Food","Soil"],answer:0},
+            {q:"Sustainability is?",options:["Long-term use","One-time use","Short use","None"],answer:0}
+          ])
+      },
+      {
+        name: "Medicine Basics", icon: "🩺",
+        topics: uniTopics("Medicine",
+          ["Anatomy","Physiology","Pathology","Pharmacology","Surgery","Pediatrics","Gynecology","Public Health","First Aid","Diagnosis","Immunology"],
+          [
+            {q:"Largest organ?",options:["Heart","Skin","Brain","Liver"],answer:1},
+            {q:"Blood carries ___?",options:["Oxygen","Sugar","Water","Salt"],answer:0},
+            {q:"Heart has ___ chambers?",options:["2","3","4","5"],answer:2},
+            {q:"Lungs are for ___?",options:["Breathing","Pumping","Eating","Running"],answer:0},
+            {q:"White blood cells?",options:["Fight infection","Carry oxygen","Store fat","Digest food"],answer:0},
+            {q:"First aid is?",options:["Immediate help","Long help","No help","Late help"],answer:0},
+            {q:"Immunology studies?",options:["Heart","Liver","Immune system","Brain"],answer:2},
+            {q:"Pediatrics is for?",options:["Children","Adults","Old","All"],answer:0},
+            {q:"Gynecology deals with?",options:["Women","Men","All","children"],answer:3},
+            {q:"Pathology studies?",options:["Disease","Health","Food","Water"],answer:0}
+          ])
+      },
+      {
+        name: "Computer Science", icon: "🖥️",
+        topics: uniTopics("Computer Science",
+          ["Algorithms","Databases","Networking","Cybersecurity","AI","Programming","Web Dev","Mobile Dev","OS","Cloud","Software Eng"],
+          [
+            {q:"Sorting method?",options:["Mix Sort","Bubble sort","Random Sort","All"],answer:1},
+            {q:"DBMS stands for?",options:["Database Mgmt System","Data Base","Data Mgmt","None"],answer:0},
+            {q:"LAN stands for?",options:["Local Area Network","Long Area Network","Low Area Network","None"],answer:0},
+            {q:"AI is?",options:["Artificial Intelligence","Actual Info","Active Internet","None"],answer:0},
+            {q:"Python is a ___?",options:["Animal","Language","Food","Car"],answer:1},
+            {q:"HTML is for?",options:["Music","App","Game","Web"],answer:3},
+            {q:"Mobile dev is for?",options:["Phones","TV","Radio","Car"],answer:0},
+            {q:"OS stands for?",options:["Old school","Open Source","Operating system","None"],answer:2},
+            {q:"Cloud is?",options:["Internet storage","Rain","Snow","Fog"],answer:0},
+            {q:"Software Eng studies?",options:["System design","Car design","Food design","None"],answer:0}
+          ])
+      },
+      {
+        name: "Engineering", icon: "🏗️",
+        topics: uniTopics("Engineering",
+          ["Civil","Mechanical","Electrical","Chemical","Software","Environmental","Materials","Thermal","Fluid","Control","Design"],
+          [
+            {q:"Civil Eng deals with?",options:["Food","Building","Cars","Medicine"],answer:1},
+            {q:"Mechanical Eng deals with?",options:["Machines","Plants","Animals","Books"],answer:0},
+            {q:"Electrical Eng studies?",options:["Electricity","Water","Air","Soil"],answer:0},
+            {q:"Chemical Eng is for?",options:["Soil","Animals","Plants","Chemicals"],answer:3},
+            {q:"Software Eng?",options:["Coding","Building","Cooking","None"],answer:0},
+            {q:"Environmental Eng studies?",options:["Environment","Food","Water","Air"],answer:0},
+            {q:"Fluid Eng?",options:["Liquids","Solids","Gases","All"],answer:0},
+            {q:"Thermal deals with?",options:["Water","Cold","Heart","Rain"],answer:2},
+            {q:"Control Eng?",options:["Automation","Food","Air","Water"],answer:0},
+            {q:"Design Eng?",options:["Cooking","Design","Singing","None"],answer:1}
+          ])
+      },
+      {
+        name: "Business", icon: "📈",
+        topics: uniTopics("Business",
+          ["Marketing","Management","Entrepreneurship","Finance","Accounting","HR","Operations","Sales","Strategy","Economics","Ethics"],
+          [
+            {q:"Marketing 4Ps?",options:["Product, Price, Place, Promotion","Plan, Profit, People, Process","Produce, Protect, Promote, Pay","Price, Pay, Place, People"],answer:0},
+            {q:"Entrepreneur is a ___?",options:["Risk taker","Buyer","Seller","Producer"],answer:0},
+            {q:"HR stands for?",options:["Human Resources","Hard Resources","Hot Resources","None"],answer:0},
+            {q:"Operations manage ___?",options:["Profit","People","Process","Product"],answer:2},
+            {q:"Strategy means ___?",options:["Planning","Playing","Producing","Pricing"],answer:0},
+            {q:"Accounting is for ___?",options:["Air","Food","Books","Money"],answer:3},
+            {q:"Sales is for ___?",options:["Selling","Buying","Producing","Making"],answer:0},
+            {q:"Business ethics is ___?",options:["Right conduct","Wrong conduct","No conduct","Late conduct"],answer:0},
+            {q:"Economics studies ___?",options:["House","Books","Air","Resources"],answer:3},
+            {q:"Finance is for ___?",options:["Money","Food","Books","Air"],answer:0}
+          ])
+      },
+      {
+        name: "Law", icon: "⚖️",
+        topics: uniTopics("Law",
+          ["Constitution","Human Rights","Criminal Law","Civil Law","Contract","Property","Family","Company","Tax","International Law","Ethics"],
+          [
+            {q:"Highest law of country?",options:["Act","Regulation","Constitution","Bill"],answer:2},
+            {q:"Human rights include ___?",options:["Liberty","Equality","Life","All"],answer:3},
+            {q:"Criminal law deals with ___?",options:["Crime","Food","Water","Air"],answer:0},
+            {q:"Civil law is for ___?",options:["Music","Disputtes","Dance","Sing"],answer:1},
+            {q:"Contract is ___?",options:["Agreement","Disagreement","Fight","Play"],answer:0},
+            {q:"Property law is for ___?",options:["Books","Water","Air","Land"],answer:3},
+            {q:"Tax law is for ___?",options:["Tax","Food","Water","Air"],answer:0},
+            {q:"International law deals with ___?",options:["Countries","Schools","Books","Air"],answer:0},
+            {q:"Ethics is ___?",options:["Right conduct","Wrong conduct","No conduct","Late conduct"],answer:0},
+            {q:"Company law is for ___?",options:["Books","School","Company","Dance"],answer:2}
+          ])
+      },
+      {
+        name: "Health Science", icon: "🧑‍⚕️",
+        topics: uniTopics("Health Science",
+          ["Public Health","Nutrition","Disease","Medicine","Fitness","Hygiene","Immunology","Mental Health","Environment","First Aid","Safety"],
+          [
+            {q:"Vaccines help prevent?",options:["Exercise","Food","Sleep","Disease"],answer:3},
+            {q:"Nutrition is ___?",options:["Food","Water","Air","Books"],answer:0},
+            {q:"First aid is ___?",options:["Immediate help","Late help","No help","Long help"],answer:0},
+            {q:"Mental health is ___?",options:["Air","Body","Mind","Water"],answer:2},
+            {q:"Public health deals with ___?",options:["Community","School","Book","Dance"],answer:0},
+            {q:"Immunology is ___?",options:["Immune system","Water","Air","Food"],answer:0},
+            {q:"Fitness is ___?",options:["Exercise","Eating","Sleeping","Reading"],answer:0},
+            {q:"Hygiene means ___?",options:["Dirty","Cleanliness","Air","Water"],answer:1},
+            {q:"Safety is ___?",options:["Protection","Danger","Late","None"],answer:0},
+            {q:"Environment is ___?",options:["Surroundings","Books","Water","Dance"],answer:0}
+          ])
+      }
+    ];
+
+    // ----- Fun Games -----
+    const funGames = [
+      { name: "Spelling Bee", desc: "Spell 20+ words!", type: "spelling" },
+      { name: "Memory Match", desc: "Find matching cards.", type: "memory" },
+      { name: "Word Scramble", desc: "Unscramble words.", type: "scramble" },
+      { name: "Math Speed", desc: "Quick math questions.", type: "mathspeed" },
+      { name: "Bible Fact", desc: "Bible facts challenge.", type: "biblefact" },
+      { name: "Color Match", desc: "Match colors fast.", type: "colormatch" },
+      { name: "Animal Sound", desc: "Guess the animal sound.", type: "animalsound" },
+      { name: "Number Sequence", desc: "Fill the number pattern.", type: "numberseq" },
+      { name: "Emoji Quiz", desc: "Guess the emoji meaning.", type: "emoji" },
+      { name: "Anagram", desc: "Unscramble the word.", type: "anagram" },
+      { name: "Picture Puzzle", desc: "Which picture fits?", type: "picture" },
+      { name: "Capital Cities", desc: "Pick the capital city.", type: "capital" },
+      { name: "Math Riddle", desc: "Solve the math riddle.", type: "mathriddle" },
+      { name: "Quick Quiz", desc: "Mixed challenges!", type: "quickquiz" },
+      { name: "Typing Speed", desc: "Type words fast.", type: "type" }
+    ];
+
+    // --- STATE ---
+    let state = {
+      user: null,
+      level: "Nursery",
+      quiz: null,
+      quizIndex: 0,
+      quizScore: 0,
+      quizProgress: [],
+      selectedSubject: null,
+      selectedTopic: null,
+      game: null
+    };
+
+    function saveProfile() { localStorage.setItem("gnhub-profile", JSON.stringify(state.user)); }
+    function loadProfile() {
+      const profile = localStorage.getItem("gnhub-profile");
+      if (profile) { state.user = JSON.parse(profile); return true; }
+      return false;
+    }
+    function $(id) { return document.getElementById(id); }
+    function showSection(name) {
+      ["login-section", "main-content", "quiz-section", "game-section", "result-section"].forEach(id => {
+        $(id).classList.remove("active");
+      });
+      $(name).classList.add("active");
+    }
+    function playSound(type) {
+      let ctx = new AudioContext();
+      let o = ctx.createOscillator();
+      let g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      if (type === "correct") { o.frequency.value = 880; }
+      else if (type === "wrong") { o.frequency.value = 340; }
+      else { o.frequency.value = 600; }
+      o.type = 'triangle';
+      g.gain.value = 0.19;
+      o.start();
+      setTimeout(() => { o.stop(); ctx.close(); }, 220);
+    }
+    function speak(text) {
+      if ("speechSynthesis" in window) {
+        let utter = new window.SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
+        utter.volume = 0.8;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    $("login-btn").onclick = function() {
+      let username = $("username").value.trim();
+      if (!username) {
+        $("login-error").innerText = "Please enter your username.";
+        $("login-error").style.display = "block";
+        playSound("wrong");
+        return;
+      }
+      if (!loadProfile() || state.user.username !== username) {
+        state.user = { username: username, progress: {}, scores: {} };
+        saveProfile();
+      }
+      $("login-error").style.display = "none";
+      showMain();
+      playSound("correct");
+    };
+
+    function showMain() {
+      showSection("main-content");
+      $("profile-info").innerHTML = `<b>Welcome, ${state.user.username}!</b><br>
+        Level: <span style="color:var(--primary);font-weight:600;">${state.level}</span>`;
+      $("level-tabs").innerHTML = "";
+      ["Nursery", "Secondary", "University"].forEach(lvl => {
+        let btn = document.createElement("button");
+        btn.textContent = lvl;
+        btn.className = "level-tab" + (lvl === state.level ? " active" : "");
+        btn.onclick = () => { state.level = lvl; showMain(); playSound("correct"); speak(lvl + " level selected."); };
+        $("level-tabs").appendChild(btn);
+      });
+      let grid = $("subject-grid");
+      grid.innerHTML = "";
+      let levelSubjects = (state.level==="Nursery")?nurserySubjects:(state.level==="Secondary"?secondarySubjects:universitySubjects);
+      levelSubjects.forEach((subject, idx) => {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="icon">${subject.icon || "📘"}</div>
+          <div>${subject.name}</div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-${state.level}-${subject.name}"></div></div>
+          <div style="font-size:.91rem;margin-top:2px;">${subject.topics.length} Topics</div>
+          `;
+        card.onclick = () => { showSubject(subject); speak(subject.name + " subject opened."); };
+        grid.appendChild(card);
+        let subjProgress = getSubjectProgress(state.level, subject.name);
+        let percent = subjProgress ? Math.round(subjProgress * 100) : 0;
+        setTimeout(() => {
+          let pf = $(`progress-${state.level}-${subject.name}`);
+          if (pf) pf.style.width = percent + "%";
+        }, 80);
+      });
+    }
+    function getSubjectProgress(level, subjectName) {
+      let progress = state.user.progress?.[level]?.[subjectName];
+      if (!progress) return 0;
+      let totalTopics = ((state.level==="Nursery")?nurserySubjects:(state.level==="Secondary"?secondarySubjects:universitySubjects))
+        .find(s => s.name === subjectName).topics.length;
+      let completed = Object.keys(progress).filter(t => progress[t]?.score >= 7).length;
+      return totalTopics ? completed / totalTopics : 0;
+    }
+    function showSubject(subject) {
+      state.selectedSubject = subject;
+      let grid = $("subject-grid");
+      grid.innerHTML = `<div style="font-weight:600;font-size:1.07rem;text-align:center;margin-bottom:1rem;">${subject.name} - Topics</div>`;
+      subject.topics.forEach((topic, idx) => {
+        let card = document.createElement("div");
+        card.className = "card";
+        let topicProgress = state.user.progress?.[state.level]?.[subject.name]?.[topic.title];
+        let percent = topicProgress ? (topicProgress.score / topic.quiz.length) * 100 : 0;
+        card.innerHTML = `<div class="icon">${subject.icon || "📘"}</div>
+          <div>${topic.title}</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+          <div style="font-size:.91rem;margin-top:2px;">
+            Quiz: ${topic.quiz.length} Qs
+            ${topicProgress ? `<span style="color:var(--success);font-weight:600;">Score: ${topicProgress.score}/${topic.quiz.length}</span>` : ""}
+          </div>`;
+        card.onclick = () => { startQuiz(subject, topic); speak(`Starting quiz for topic ${topic.title}`); };
+        grid.appendChild(card);
+      });
+      let backBtn = document.createElement("button");
+      backBtn.textContent = "← Back";
+      backBtn.style.background = "var(--accent)";
+      backBtn.style.marginTop = "1.2rem";
+      backBtn.onclick = () => { showMain(); speak("Returning to main hub."); };
+      grid.appendChild(backBtn);
+    }
+    function startQuiz(subject, topic) {
+      state.selectedSubject = subject;
+      state.selectedTopic = topic;
+      state.quiz = topic.quiz;
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizProgress = [];
+      showSection("quiz-section");
+      renderQuiz();
+    }
+    function renderQuiz() {
+      let idx = state.quizIndex;
+      let qdata = state.quiz[idx];
+      $("quiz-question").textContent = `Q${idx + 1}: ${qdata.q}`;
+      let percent = Math.round(((idx) / state.quiz.length) * 100);
+      $("quiz-progress").style.width = percent + "%";
+      $("option-list").innerHTML = "";
+      qdata.options.forEach((opt, i) => {
+        let btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(i, btn);
+        $("option-list").appendChild(btn);
+      });
+      $("next-btn").style.display = "none";
+      speak(`Question ${idx+1}: ${qdata.q}. Options are: ${qdata.options.join(', ')}`);
+    }
+    function handleAnswer(i, btn) {
+      let idx = state.quizIndex;
+      let qdata = state.quiz[idx];
+      Array.from(document.getElementsByClassName("option-btn")).forEach(ob => ob.disabled = true);
+      if (i === qdata.answer) {
+        btn.classList.add("correct");
+        playSound("correct");
+        speak("Correct!");
+        state.quizScore++;
+        state.quizProgress[idx] = true;
+      } else {
+        btn.classList.add("wrong");
+        playSound("wrong");
+        speak("Wrong! The correct answer is " + qdata.options[qdata.answer]);
+        state.quizProgress[idx] = false;
+        Array.from(document.getElementsByClassName("option-btn"))[qdata.answer].classList.add("correct");
+      }
+      $("next-btn").style.display = "inline-block";
+    }
+    $("next-btn").onclick = function() {
+      state.quizIndex++;
+      if (state.quizIndex < state.quiz.length) {
+        renderQuiz();
+      } else {
+        finishQuiz();
+      }
+    };
+    function finishQuiz() {
+      let level = state.level, subject = state.selectedSubject.name, topic = state.selectedTopic.title;
+      if (!state.user.progress[level]) state.user.progress[level] = {};
+      if (!state.user.progress[level][subject]) state.user.progress[level][subject] = {};
+      state.user.progress[level][subject][topic] = {
+        score: state.quizScore,
+        attempts: (state.user.progress[level][subject][topic]?.attempts || 0) + 1
+      };
+      saveProfile();
+      $("quiz-score").textContent = `Score: ${state.quizScore}/${state.quiz.length}`;
+      $("quiz-summary").innerHTML = state.quizScore >= Math.floor(state.quiz.length * 0.7)
+        ? `<span style="color:var(--success);font-weight:600;">Great job! 🎉</span>`
+        : `<span style="color:var(--danger);font-weight:600;">Keep practicing!</span>`;
+      showSection("result-section");
+      speak(`Quiz completed. Your score is ${state.quizScore} out of ${state.quiz.length}.`);
+    }
+    $("retry-btn").onclick = function() { startQuiz(state.selectedSubject, state.selectedTopic); };
+    $("back-main-btn").onclick = function() { showMain(); };
+    $("quit-quiz-btn").onclick = function() { showMain(); speak("Quiz quit."); };
+    $("voice-btn").onclick = function() {
+      let idx = state.quizIndex;
+      let qdata = state.quiz[idx];
+      speak(`Question ${idx+1}: ${qdata.q}. Options are: ${qdata.options.join(', ')}`);
+    };
+    $("logout-btn").onclick = function() {
+      localStorage.removeItem("gnhub-profile");
+      location.reload();
+    };
+    $("show-games-btn").onclick = function() {
+      showSection("game-section");
+      renderGames();
+      speak("Games and challenges opened.");
+    };
+    function renderGames() {
+      $("game-list").innerHTML = "";
+      funGames.forEach(game => {
+        let card = document.createElement("div");
+        card.className = "game-card";
+        card.innerHTML = `<div style="font-size:1.8rem;">🎲</div>
+          <div>${game.name}</div>
+          <div style="font-size:0.98rem;color:#444;">${game.desc}</div>`;
+        card.onclick = () => { startGame(game); speak(game.name + " started."); };
+        $("game-list").appendChild(card);
+      });
+      $("game-area").innerHTML = "";
+    }
+    $("back-main-btn2").onclick = function() {
+      showMain();
+      speak("Returning to main hub.");
+    };
+    // Fun games demo logic (for 4 games; expand as needed)
+    function startGame(game) {
+      state.game = game;
+      $("game-area").innerHTML = "";
+      if (game.type === "spelling") {
+        let words = ["Elephant","Rainbow","Science","Library","Mountain","Banana","Chocolate","Adventure","Friendship","Knowledge","Celebrate","Beautiful","Surprise","Wonderful","Apple","Book","Tree","Star","Rice","Rain"];
+        let word = words[Math.floor(Math.random() * words.length)];
+        let container = document.createElement("div");
+        container.style.textAlign = "center";
+        container.innerHTML = `<div style="font-size:1.2rem;margin-bottom:1rem;">Drag letters to spell: <b>${word}</b></div>`;
+        let letters = word.split("").sort(() => Math.random()-0.5);
+        let letterDivs = letters.map(l => {
+          let div = document.createElement("div");
+          div.textContent = l;
+          div.draggable = true;
+          div.style.display = "inline-block";
+          div.style.background = "var(--accent)";
+          div.style.padding = "18px";
+          div.style.margin = "5px";
+          div.style.borderRadius = "10px";
+          div.style.cursor = "grab";
+          div.style.fontSize = "1.3rem";
+          div.style.boxShadow = "0 2px 7px #0077ff22";
+          div.ondragstart = e => { e.dataTransfer.setData("text", l); };
+          return div;
+        });
+        let dropZone = document.createElement("div");
+        dropZone.style.minHeight = "48px";
+        dropZone.style.border = "2px dashed var(--primary)";
+        dropZone.style.margin = "1rem 0";
+        dropZone.style.borderRadius = "8px";
+        dropZone.style.padding = "1rem";
+        dropZone.textContent = "Drop letters here";
+        let userWord = [];
+        dropZone.ondragover = e => e.preventDefault();
+        dropZone.ondrop = e => {
+          let letter = e.dataTransfer.getData("text");
+          userWord.push(letter);
+          dropZone.textContent = userWord.join("");
+          if (userWord.length === word.length) {
+            if (userWord.join("") === word) {
+              dropZone.style.background = "#09c37233";
+              dropZone.textContent += " ✅";
+              playSound("correct");
+              speak("Well done!");
+            } else {
+              dropZone.style.background = "#ff686b33";
+              dropZone.textContent += " ❌";
+              playSound("wrong");
+              speak("Try again!");
+            }
+          }
+        };
+        container.append(...letterDivs, dropZone);
+        $("game-area").appendChild(container);
+      }
+      else if (game.type === "memory") {
+        let cards = ["🐶","🐱","🐭","🐶","🐱","🐭"];
+        cards = cards.sort(() => Math.random()-0.5);
+        let gameDiv = document.createElement("div");
+        gameDiv.style.display = "grid";
+        gameDiv.style.gridTemplateColumns = "repeat(3, 54px)";
+        gameDiv.style.gap = "14px";
+        let picked = [], matches = 0;
+        cards.forEach((c, i) => {
+          let btn = document.createElement("button");
+          btn.style.width = "54px"; btn.style.height = "54px";
+          btn.style.fontSize = "2rem";
+          btn.style.borderRadius = "10px";
+          btn.style.background = "#eee";
+          btn.textContent = "❔";
+          btn.onclick = () => {
+            btn.textContent = c;
+            btn.disabled = true;
+            picked.push({idx: i, val: c, btn});
+            if (picked.length === 2) {
+              setTimeout(() => {
+                if (picked[0].val === picked[1].val) {
+                  playSound("correct");
+                  speak("Match!");
+                  matches++;
+                  if (matches === 3) {
+                    speak("You win!");
+                    gameDiv.innerHTML = "<div style='font-size:1.1rem;color:var(--success);'>All pairs matched! 🎉</div>";
+                  }
+                } else {
+                  playSound("wrong");
+                  speak("No match!");
+                  picked[0].btn.textContent = "❔";
+                  picked[1].btn.textContent = "❔";
+                  picked[0].btn.disabled = false;
+                  picked[1].btn.disabled = false;
+                }
+                picked = [];
+              }, 900);
+            }
+          };
+          gameDiv.appendChild(btn);
+        });
+        $("game-area").appendChild(gameDiv);
+      }
+      else if (game.type === "riddle") {
+        let riddles = [
+          {q:"What has keys but can't open locks?", a:"Piano"},
+          {q:"What has hands but can't clap?", a:"Clock"},
+          {q:"What has a face and two hands but no arms or legs?", a:"Clock"}
+        ];
+        let riddle = riddles[Math.floor(Math.random()*riddles.length)];
+        let div = document.createElement("div");
+        div.innerHTML = `<div style="font-size:1.1rem;">${riddle.q}</div>
+          <input id="riddle-input" placeholder="Your answer..." style="margin-top:1rem;padding:0.7rem;border-radius:8px;border:1px solid #ccc;width:70%;">
+          <button id="riddle-submit">Submit</button>
+          <div id="riddle-feedback" style="margin-top:1rem;"></div>`;
+        $("game-area").appendChild(div);
+        $("riddle-submit").onclick = function() {
+          let val = $("riddle-input").value.trim().toLowerCase();
+          if (val === riddle.a.toLowerCase()) {
+            $("riddle-feedback").innerHTML = "<span style='color:var(--success);'>Correct! 🎉</span>";
+            playSound("correct");
+            speak("Correct!");
+          } else {
+            $("riddle-feedback").innerHTML = "<span style='color:var(--danger);'>Try again!</span>";
+            playSound("wrong");
+            speak("Try again!");
+          }
+        };
+        speak(riddle.q);
+      }
+      else if (game.type === "scramble") {
+        let words = ["elephant","rainbow","science","library","mountain","banana","chocolate"];
+        let word = words[Math.floor(Math.random()*words.length)];
+        let scrambled = word.split('').sort(()=>Math.random()-0.5).join('');
+        let div = document.createElement("div");
+        div.innerHTML = `<div style="font-size:1.1rem;">Unscramble: <b>${scrambled}</b></div>
+          <input id="scramble-input" placeholder="Your answer..." style="margin-top:1rem;padding:0.7rem;border-radius:8px;border:1px solid #ccc;width:70%;">
+          <button id="scramble-submit">Submit</button>
+          <div id="scramble-feedback" style="margin-top:1rem;"></div>`;
+        $("game-area").appendChild(div);
+        $("scramble-submit").onclick = function() {
+          let val = $("scramble-input").value.trim().toLowerCase();
+          if (val === word.toLowerCase()) {
+            $("scramble-feedback").innerHTML = "<span style='color:var(--success);'>Correct! 🎉</span>";
+            playSound("correct");
+            speak("Correct!");
+          } else {
+            $("scramble-feedback").innerHTML = "<span style='color:var(--danger);'>Try again!</span>";
+            playSound("wrong");
+            speak("Try again!");
+          }
+        };
+        speak(`Unscramble the word: ${scrambled}`);
+      }
+      // ... Add demo logic for other games as needed!
+    }
+    window.onload = function() {
+      if (loadProfile()) { showMain(); } else { showSection("login-section"); }
+    };
+  </script>
+</body>
+</html>
